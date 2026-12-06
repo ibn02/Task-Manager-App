@@ -4,7 +4,7 @@ import 'package:task_manager_app/cubit/task_cubit.dart';
 import 'package:task_manager_app/models/task_model.dart';
 
 class TaskScreen extends StatelessWidget {
-  const new({super.key});
+  const TaskScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
