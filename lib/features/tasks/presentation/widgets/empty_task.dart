@@ -5,6 +5,6 @@ class EmptyTask extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(child: Text("NO tasks yet"));
+    return const Center(child: Text("No tasks yet"));
   }
 }

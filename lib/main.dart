@@ -13,7 +13,7 @@ void main() {
 }
 
 class TaskManagerApp extends StatelessWidget {
-  const new({super.key});
+  const TaskManagerApp({super.key});
 
   @override
   Widget build(BuildContext context) {

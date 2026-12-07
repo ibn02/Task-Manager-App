@@ -1,20 +1,43 @@
-
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:task_manager_app/main.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:task_manager_app/features/tasks/logic/task_cubit.dart';
+import 'package:task_manager_app/features/tasks/presentation/task_screen.dart';
 
 void main() {
-  testWidgets('App starts successfully', (WidgetTester tester) async {
+  testWidgets('Adds, completes, and deletes a task', (tester) async {
     await tester.pumpWidget(
-      BlocProvider(
-        create: (context) => TaskCubit(),
-        child: const TaskManagerApp(),
+      MaterialApp(
+        home: BlocProvider(
+          create: (_) => TaskCubit(),
+          child: const TaskScreen(),
+        ),
       ),
     );
 
+    expect(find.text('No tasks yet'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.add));
     await tester.pumpAndSettle();
 
-    expect(find.text('Task Manager'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Finish assignment');
+
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Add'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Finish assignment'), findsOneWidget);
+
+    await tester.tap(find.byType(Checkbox));
+    await tester.pumpAndSettle();
+
+    final checkbox = tester.widget<Checkbox>(find.byType(Checkbox));
+
+    expect(checkbox.value, isTrue);
+
+    await tester.tap(find.byIcon(Icons.delete));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Finish assignment'), findsNothing);
+    expect(find.text('No tasks yet'), findsOneWidget);
   });
 }
