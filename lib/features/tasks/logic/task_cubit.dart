@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:task_manager_app/models/task_model.dart';
+import 'package:task_manager_app/features/tasks/models/task_model.dart';
 
 class TaskCubit extends Cubit<List<TaskModel>> {
   TaskCubit() : super([]);
@@ -13,17 +13,19 @@ class TaskCubit extends Cubit<List<TaskModel>> {
   }
 
   void deleteTask(int id) {
-    final updateTasks = state.where((task) => task.id != id).toList();
-    emit(updateTasks);
+    final updatedTasks = state.where((task) => task.id != id).toList();
+    emit(updatedTasks);
   }
-  void toggleTask(int id){
-    final updateTasks = state.map((task){
+
+  void toggleTask(int id) {
+    final updatedTasks = state.map((task) {
       if (task.id == id) {
-        return task.copyWith(is_completed: !task.is_completed);
+        return task.copyWith(isCompleted: !task.isCompleted);
       }
+
       return task;
     }).toList();
-    emit(updateTasks);
-    
+
+    emit(updatedTasks);
   }
 }
