@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:task_manager_app/features/tasks/logic/task_cubit.dart';
-import 'package:task_manager_app/features/tasks/presentation/task_screen.dart';
+import 'package:task_manager_app/features/tasks/presentation/cubit/task_cubit.dart';
+import 'package:task_manager_app/features/tasks/presentation/view/task_screen.dart';
 
 void main() {
   testWidgets('Adds, completes, and deletes a task', (tester) async {

@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:task_manager_app/features/tasks/models/task_model.dart';
+import 'package:task_manager_app/features/tasks/domin/entity/task_model.dart';
+import 'package:task_manager_app/features/tasks/presentation/widgets/task_tile.dart';
 
 class TaskList extends StatelessWidget {
-  final List<TaskModel> tasks;
-  final ValueChanged<int> onDelete;
-  final ValueChanged<int> onToggle;
   const TaskList({
     super.key,
     required this.tasks,
@@ -12,30 +10,24 @@ class TaskList extends StatelessWidget {
     required this.onToggle,
   });
 
+  final List<TaskModel> tasks;
+  final ValueChanged<TaskModel> onDelete;
+  final ValueChanged<int> onToggle;
+
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
+    return ListView.separated(
+      padding: EdgeInsets.zero,
       itemCount: tasks.length,
+      separatorBuilder: (_,_) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         final task = tasks[index];
 
-        return ListTile(
-          leading: Checkbox(
-            value: task.isCompleted,
-            onChanged: (_) => onToggle(task.id),
-          ),
-          title: Text(
-            task.title,
-            style: TextStyle(
-              decoration: task.isCompleted
-                  ? TextDecoration.lineThrough
-                  : TextDecoration.none,
-            ),
-          ),
-          trailing: IconButton(
-            onPressed: () => onDelete(task.id),
-            icon: const Icon(Icons.delete),
-          ),
+        return TaskTile(
+          key: ValueKey(task.id),
+          task: task,
+          onToggle: () => onToggle(task.id),
+          onDelete: () => onDelete(task),
         );
       },
     );

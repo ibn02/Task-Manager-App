@@ -1,12 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:task_manager_app/features/tasks/logic/task_cubit.dart';
-import 'package:task_manager_app/features/tasks/presentation/task_screen.dart';
+import 'package:task_manager_app/core/network/api_client.dart';
+import 'package:task_manager_app/features/tasks/data/datasources/task_remote_data_source.dart';
+import 'package:task_manager_app/features/tasks/data/repositories/task_repository_impl.dart';
+import 'package:task_manager_app/features/tasks/domin/usecases/add_task.dart';
+import 'package:task_manager_app/features/tasks/domin/usecases/get_tasks.dart';
+import 'package:task_manager_app/features/tasks/presentation/cubit/task_cubit.dart';
+import 'package:task_manager_app/features/tasks/presentation/view/splash_screen.dart';
 
 void main() {
   runApp(
     BlocProvider(
-      create: (context) => TaskCubit(),
+      create: (_) {
+        final repository = TaskRepositoryImpl(
+          TaskRemoteDataSource(ApiClient()),
+        );
+        return TaskCubit(GetTasks(repository), AddTask(repository))
+          ..loadTasks();
+      },
       child: const TaskManagerApp(),
     ),
   );
@@ -20,11 +31,7 @@ class TaskManagerApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Task Manager',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
-        useMaterial3: true,
-      ),
-      home: const TaskScreen(),
+      home: SplashScreen(),
     );
   }
 }
