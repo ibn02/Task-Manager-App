@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:task_manager_app/core/theme/app_colors.dart';
+import 'package:task_manager_app/core/widgets/text_view.dart';
 
 class TextFieldView extends StatefulWidget {
   const TextFieldView({
@@ -34,7 +35,6 @@ class TextFieldView extends StatefulWidget {
 class _TextFieldViewState extends State<TextFieldView> {
   bool _obscure = true;
 
-
   static const _valueStyle = TextStyle(
     fontFamily: 'Inter',
     fontWeight: FontWeight.w400,
@@ -44,9 +44,9 @@ class _TextFieldViewState extends State<TextFieldView> {
   );
 
   OutlineInputBorder _border(Color color) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(color: color, width: 1),
-      );
+    borderRadius: BorderRadius.circular(14),
+    borderSide: BorderSide(color: color, width: 1),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -54,15 +54,11 @@ class _TextFieldViewState extends State<TextFieldView> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          widget.label,
-          style: const TextStyle(
-            fontFamily: 'Inter',
-            fontWeight: FontWeight.w600,
-            fontSize: 13,
-            height: 17 / 13,
-            color: AppColors.textColor,
-          ),
+        TextsView(
+          text: widget.label,
+          fontSize: 13,
+          fontColor: AppColors.textColor,
+          fontWeight: FontWeight.w600,
         ),
         const SizedBox(height: 6),
         TextFormField(
@@ -95,7 +91,10 @@ class _TextFieldViewState extends State<TextFieldView> {
             focusedBorder: _border(AppColors.purpleColor),
             errorBorder: _border(AppColors.redColor),
             focusedErrorBorder: _border(AppColors.redColor),
-            errorStyle: const TextStyle(fontSize: 13, color: AppColors.redColor),
+            errorStyle: const TextStyle(
+              fontSize: 13,
+              color: AppColors.redColor,
+            ),
             suffixIconConstraints: const BoxConstraints(
               minWidth: 48,
               minHeight: 48,

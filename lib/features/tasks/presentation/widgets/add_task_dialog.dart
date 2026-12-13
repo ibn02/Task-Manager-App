@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:task_manager_app/core/theme/app_colors.dart';
-import 'package:task_manager_app/features/tasks/presentation/widgets/app_button.dart';
-import 'package:task_manager_app/features/tasks/presentation/widgets/text_field_view.dart';
+import 'package:task_manager_app/core/widgets/app_button.dart';
+import 'package:task_manager_app/core/widgets/text_field_view.dart';
 
 class AddTaskDialog extends StatefulWidget {
   const AddTaskDialog({super.key});
@@ -96,7 +96,7 @@ class _AddTaskDialogState extends State<AddTaskDialog> {
               ValueListenableBuilder<TextEditingValue>(
                 valueListenable: _controller,
                 builder: (context, value, _) => AppButton(
-                  label: 'Save',
+                  label: 'Save',height: 52,width: double.infinity,
                   onPressed: value.text.trim().isEmpty ? null : _submit,
                 ),
               ),

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:task_manager_app/core/theme/app_colors.dart';
 import 'package:task_manager_app/features/tasks/presentation/view/login_screen.dart';
-import 'package:task_manager_app/features/tasks/presentation/widgets/task_manager_mark_view.dart';
-import 'package:task_manager_app/features/tasks/presentation/widgets/text_view.dart';
+import 'package:task_manager_app/core/widgets/task_manager_mark_view.dart';
+import 'package:task_manager_app/core/widgets/text_view.dart';
+import 'package:task_manager_app/core/utils/page_transation.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -20,7 +21,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => const LoginScreen()),
+        PageTransitions.createRoute(const LoginScreen()),
       );
     });
   }
@@ -34,13 +35,7 @@ class _SplashScreenState extends State<SplashScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              TaskManagerMarkView(
-                mainWidth: 76,
-                mainHeight: 76,
-                borderRadius: 21,
-                innerWidth: 30.98,
-                innerHeight: 30.98,
-              ),
+              TaskManagerMarkView(size: 76),
               SizedBox(height: 10),
               TextsView(
                 text: "Task Manager",

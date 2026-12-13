@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:task_manager_app/core/theme/app_colors.dart';
-
-import 'package:task_manager_app/features/tasks/presentation/widgets/app_button.dart';
+import 'package:task_manager_app/core/widgets/app_button.dart';
+import 'package:task_manager_app/core/widgets/text_view.dart';
 
 class EmptyTask extends StatelessWidget {
   const EmptyTask({super.key, required this.onAdd});
@@ -36,25 +36,24 @@ class EmptyTask extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'No tasks yet',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textColor,
-                ),
+              const TextsView(
+                text: 'No tasks yet',
+                fontSize: 20,
+                fontColor: AppColors.textColor,
+                fontWeight: FontWeight.w700,
               ),
               const SizedBox(height: 10),
-              const Text(
-                'Add a task to start your list.',
+              const TextsView(
+                text: 'Add a task to start your list.',
+                fontSize: 14,
+                fontColor: AppColors.hintColor,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, color: AppColors.hintColor),
               ),
               const SizedBox(height: 16),
               SizedBox(
                 width: 220,
                 child: AppButton(
-                  label: 'Add Task',
+                  label: 'Add Task',height: 52,width: double.infinity,
                   icon: Icons.add,
                   onPressed: onAdd,
                 ),

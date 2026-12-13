@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:task_manager_app/core/theme/app_colors.dart';
-import 'package:task_manager_app/features/tasks/presentation/widgets/app_button.dart';
+import 'package:task_manager_app/core/widgets/app_button.dart';
 
 class ErrorView extends StatelessWidget {
   const ErrorView({super.key, required this.message, required this.onRetry});
@@ -24,7 +24,15 @@ class ErrorView extends StatelessWidget {
             const SizedBox(height: 16),
             SizedBox(
               width: 220,
-              child: AppButton(label: 'Try Again', onPressed: onRetry),
+              child: AppButton(
+                label: 'Try Again',
+                height: 52,
+                width: 220,
+                backgroundColor: Colors.white,
+                foregroundColor: AppColors.purpleColor,
+                borderSide: BorderSide(width: 2, color: AppColors.borderColor),
+                onPressed: onRetry,
+              ),
             ),
           ],
         ),

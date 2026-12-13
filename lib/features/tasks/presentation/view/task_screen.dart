@@ -5,15 +5,15 @@ import 'package:task_manager_app/features/tasks/domin/entity/task_model.dart';
 import 'package:task_manager_app/features/tasks/presentation/cubit/task_cubit.dart';
 import 'package:task_manager_app/features/tasks/presentation/cubit/task_state.dart';
 import 'package:task_manager_app/features/tasks/presentation/widgets/add_task_dialog.dart';
-import 'package:task_manager_app/features/tasks/presentation/widgets/app_button.dart';
+import 'package:task_manager_app/core/widgets/app_button.dart';
 import 'package:task_manager_app/features/tasks/presentation/widgets/delete_task_dialog.dart';
 import 'package:task_manager_app/features/tasks/presentation/widgets/empty_task.dart';
 import 'package:task_manager_app/features/tasks/presentation/widgets/no_matching_tasks.dart';
-import 'package:task_manager_app/features/tasks/presentation/widgets/progress_card.dart';
-import 'package:task_manager_app/features/tasks/presentation/widgets/task_filter_bar.dart';
+import 'package:task_manager_app/core/widgets/progress_card.dart';
+import 'package:task_manager_app/core/widgets/task_filter_bar.dart';
 import 'package:task_manager_app/features/tasks/presentation/widgets/task_list.dart';
-import 'package:task_manager_app/features/tasks/presentation/widgets/task_search_field.dart';
-import 'package:task_manager_app/features/tasks/presentation/widgets/tasks_header.dart';
+import 'package:task_manager_app/core/widgets/task_search_field.dart';
+import 'package:task_manager_app/core/widgets/tasks_header.dart';
 import 'package:task_manager_app/features/tasks/presentation/widgets/error_view.dart';
 
 class TaskScreen extends StatefulWidget {
@@ -88,77 +88,161 @@ class _TaskScreenState extends State<TaskScreen> {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<TaskCubit>();
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final isTablet = screenWidth >= 600;
 
-    return Scaffold(
-      backgroundColor: AppColors.backgroundColor,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-          child: BlocBuilder<TaskCubit, TaskState>(
-            builder: (context, state) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const TasksHeader(),
-                  const SizedBox(height: 16),
-                  ProgressCard(
-                    completed: state.completedCount,
-                    total: state.tasks.length,
-                    progress: state.progress,
-                  ),
-                  const SizedBox(height: 14),
-                  TaskSearchField(
-                    controller: _searchController,
-                    onChanged: cubit.search,
-                  ),
-                  const SizedBox(height: 12),
-                  TaskFilterBar(
-                    selected: state.filter,
-                    onSelected: cubit.changeFilter,
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: AppButton(
-                          label: 'Check All',
-                          onPressed: () =>
-                              context.read<TaskCubit>().completeAll(),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: AppButton(
-                          label: 'Uncheck All',
-                          onPressed: () =>
-                              context.read<TaskCubit>().unCompleteAll(),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
+    return OrientationBuilder(
+      builder: (context, orientation) {
+        final isPortrait = orientation == Orientation.portrait;
 
-                  Expanded(child: _buildContent(context, state)),
-                ],
-              );
-            },
-          ),
-        ),
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-          child: BlocBuilder<TaskCubit, TaskState>(
-            builder: (context, state) => AppButton(
-              label: 'Add Task',
-              icon: Icons.add,
-              onPressed: state.status == TaskStatus.success
-                  ? () => _addTask(context)
-                  : null,
+        return Scaffold(
+          backgroundColor: AppColors.backgroundColor,
+
+          body: SafeArea(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                isTablet ? 40 : 20,
+                16,
+                isTablet ? 40 : 20,
+                16,
+              ),
+              child: BlocBuilder<TaskCubit, TaskState>(
+                builder: (context, state) {
+                  return ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 700),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const TasksHeader(),
+                          const SizedBox(height: 16),
+
+                          ProgressCard(
+                            completed: state.completedCount,
+                            total: state.tasks.length,
+                            progress: state.progress,
+                          ),
+                          const SizedBox(height: 14),
+
+                          TaskSearchField(
+                            controller: _searchController,
+                            onChanged: cubit.search,
+                          ),
+                          const SizedBox(height: 12),
+
+                          TaskFilterBar(
+                            selected: state.filter,
+                            onSelected: cubit.changeFilter,
+                          ),
+                          const SizedBox(height: 12),
+
+                          LayoutBuilder(
+                            builder: (context, constraints) {
+                              if (constraints.maxWidth < 400) {
+                                return Column(
+                                  children: [
+                                    AppButton(
+                                      label: 'Check All',
+                                      onPressed: () => cubit.completeAll(),
+                                      height: 52,
+                                      width: double.infinity,
+                                    ),
+                                    const SizedBox(height: 12),
+                                    AppButton(
+                                      label: 'Uncheck All',
+                                      onPressed: () => cubit.unCompleteAll(),
+                                      height: 52,
+                                      width: double.infinity,
+                                    ),
+                                  ],
+                                );
+                              }
+
+                              return Row(
+                                children: [
+                                  Expanded(
+                                    child: AppButton(
+                                      label: 'Check All',
+                                      onPressed: () => cubit.completeAll(),
+                                      height: 52,
+                                      width: double.infinity,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: AppButton(
+                                      label: 'Uncheck All',
+                                      onPressed: () => cubit.unCompleteAll(),
+                                      height: 52,
+                                      width: double.infinity,
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          _buildContent(context, state),
+
+                          // يظهر زر الإضافة داخل المحتوى
+                          // في الوضع الأفقي فقط
+                          if (!isPortrait) ...[
+                            const SizedBox(height: 16),
+                            AppButton(
+                              label: 'Add Task',
+                              height: 52,
+                              width: double.infinity,
+                              icon: Icons.add,
+                              onPressed: state.status == TaskStatus.success
+                                  ? () => _addTask(context)
+                                  : null,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
             ),
           ),
-        ),
-      ),
+
+          // زر ثابت أسفل الشاشة في الوضع الرأسي فقط
+          bottomNavigationBar: isPortrait
+              ? SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      isTablet ? 40 : 20,
+                      8,
+                      isTablet ? 40 : 20,
+                      16,
+                    ),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 700),
+                      child: BlocBuilder<TaskCubit, TaskState>(
+                        builder: (context, state) {
+                          return AppButton(
+                            label: 'Add Task',
+                            height: 52,
+                            width: double.infinity,
+                            icon: Icons.add,
+                            onPressed: state.status == TaskStatus.success
+                                ? () => _addTask(context)
+                                : null,
+                            pulse: true,
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                )
+              : null,
+        );
+      },
     );
   }
 }

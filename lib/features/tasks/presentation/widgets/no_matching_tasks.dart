@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:task_manager_app/core/widgets/app_button.dart';
 import 'package:task_manager_app/core/theme/app_colors.dart';
+import 'package:task_manager_app/core/widgets/text_view.dart';
 
 // تظهر عندما لا يوجد ما يطابق البحث أو الفلتر
 class NoMatchingTasks extends StatelessWidget {
@@ -32,38 +34,32 @@ class NoMatchingTasks extends StatelessWidget {
                 child: const Icon(Icons.search, color: AppColors.purpleColor),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'No matching tasks',
+              const TextsView(
+                text: 'No matching tasks',
+                fontSize: 20,
+                fontColor: AppColors.textColor,
+                fontWeight: FontWeight.w700,
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textColor,
-                ),
               ),
               const SizedBox(height: 10),
-              const Text(
-                'Try another title or clear your search.',
+
+              const TextsView(
+                text: 'Try another title or clear your search.',
+                fontSize: 14,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, color: AppColors.hintColor),
+                fontColor: AppColors.hintColor,
               ),
               const SizedBox(height: 12),
-              SizedBox(
-                width: 220,
+              AppButton(
+                label: 'Clear Search',
                 height: 52,
-                child: OutlinedButton(
-                  onPressed: onClear,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.purpleColor,
-                    side: const BorderSide(color: AppColors.borderColor),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                  ),
-                  child: const Text(
-                    'Clear Search',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
+                width: 220,
+                onPressed: onClear,
+                backgroundColor: Colors.white,
+                foregroundColor: AppColors.purpleColor,
+                borderSide: BorderSide(
+                  width: 2,
+                  color: AppColors.borderColor,
                 ),
               ),
             ],

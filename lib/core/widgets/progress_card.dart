@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:task_manager_app/core/theme/app_colors.dart';
+import 'package:task_manager_app/core/widgets/text_view.dart';
 
 class ProgressCard extends StatelessWidget {
   const ProgressCard({
@@ -26,20 +27,17 @@ class ProgressCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                '$completed of $total completed',
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textColor,
-                ),
+              TextsView(
+                text: '$completed of $total completed',
+                fontSize: 18,
+                fontColor: AppColors.textColor,
+                fontWeight: FontWeight.w700,
               ),
-              Text(
-                '${(progress * 100).round()}%',
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.purpleColor,
-                ),
+              TextsView(
+                text: '${(progress * 100).round()}%',
+                fontSize: 13,
+                fontColor: AppColors.purpleColor,
+                fontWeight: FontWeight.w700,
               ),
             ],
           ),
