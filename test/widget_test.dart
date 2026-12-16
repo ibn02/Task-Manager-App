@@ -1,10 +1,17 @@
+
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:task_manager_app/core/network/api_client.dart';
+import 'package:task_manager_app/features/tasks/data/datasources/task_local_data_source.dart';
 import 'package:task_manager_app/features/tasks/data/datasources/task_remote_data_source.dart';
 import 'package:task_manager_app/features/tasks/data/repositories/task_repository_impl.dart';
 import 'package:task_manager_app/features/tasks/domin/usecases/add_task.dart';
+import 'package:task_manager_app/features/tasks/domin/usecases/cache_task.dart';
+import 'package:task_manager_app/features/tasks/domin/usecases/get_chached_task.dart';
 import 'package:task_manager_app/features/tasks/domin/usecases/get_tasks.dart';
 import 'package:task_manager_app/features/tasks/presentation/cubit/task_cubit.dart';
 import 'package:task_manager_app/features/tasks/presentation/view/task_screen.dart';
@@ -12,12 +19,19 @@ import 'package:task_manager_app/features/tasks/presentation/view/task_screen.da
 void main() {
   testWidgets('Adds, completes, and deletes a task', (tester) async {
     final repository = TaskRepositoryImpl(
-      TaskRemoteDataSource(ApiClient()),
-    );
+      TaskRemoteDataSource(ApiClient(),),
+      TaskLocalDataSource(tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+        'plugins.flutter.io/shared_preferences',
+        const StandardMethodCodec().encodeMethodCall(
+          const MethodCall('getAll'),
+        ),
+        (ByteData? data) {},
+      ) as SharedPreferences,
+    ));
     await tester.pumpWidget(
       MaterialApp(
         home: BlocProvider(
-          create: (_) => TaskCubit(GetTasks(repository), AddTask(repository)),
+          create: (_) => TaskCubit(GetTasks(repository), AddTask(repository), GetCachedTasks(repository), CacheTasks(repository))..loadTasks(),
           child: const TaskScreen(),
         ),
       ),

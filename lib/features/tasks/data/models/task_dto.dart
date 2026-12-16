@@ -5,7 +5,13 @@ class TaskDto {
     return TaskModel(
       id: json['id'] as int,
       title: json['todo'] as String,
-      isCompleted: json['completed'] as bool,
+      isCompleted: json['completed'] as bool? ?? false,
     );
   }
+
+  static Map<String, dynamic> toJson(TaskModel task) => {
+        'id': task.id,
+        'todo': task.title,
+        'completed': task.isCompleted,
+      };
 }

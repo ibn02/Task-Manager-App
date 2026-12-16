@@ -15,4 +15,5 @@ class TaskModel {
       isCompleted: isCompleted ?? this.isCompleted,
     );
   }
+
 }
