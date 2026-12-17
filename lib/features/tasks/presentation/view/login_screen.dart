@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:task_manager_app/core/theme/app_colors.dart';
 import 'package:task_manager_app/core/utils/page_transation.dart';
 import 'package:task_manager_app/core/utils/validators.dart';
+import 'package:task_manager_app/features/tasks/presentation/cubit/security_cubit.dart';
 import 'package:task_manager_app/features/tasks/presentation/view/task_screen.dart';
 import 'package:task_manager_app/core/widgets/app_button.dart';
 import 'package:task_manager_app/core/widgets/task_manager_mark_view.dart';
@@ -20,17 +22,25 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _submitted = false;
 
   void _login() {
+    if (context.read<SecurityCubit>().state.isVpn) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Turn off your VPN to sign in.')),
+      );
+      return;
+    }
+
     setState(() => _submitted = true);
     if (!_formKey.currentState!.validate()) return;
 
     Navigator.pushReplacement(
-  context,
-  PageTransitions.createRoute(const TaskScreen()),
-);
+      context,
+      PageTransitions.createRoute(const TaskScreen()),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final isVpn = context.watch<SecurityCubit>().state.isVpn;
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       body: SafeArea(
@@ -83,7 +93,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(height: 25),
                         AppButton(
                           label: "Log In",
-                          onPressed: _login,
+                          onPressed: isVpn ? null : _login,
                           height: 52,
                           width: double.infinity,
                         ),

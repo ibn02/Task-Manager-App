@@ -4,6 +4,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:task_manager_app/core/network/api_client.dart';
 import 'package:task_manager_app/core/network/connectivity_cubit.dart';
 import 'package:task_manager_app/core/network/connectivity_service.dart';
+import 'package:task_manager_app/core/security/security_gate.dart';
+import 'package:task_manager_app/core/security/security_service.dart';
 import 'package:task_manager_app/features/tasks/data/datasources/task_local_data_source.dart';
 import 'package:task_manager_app/features/tasks/data/datasources/task_remote_data_source.dart';
 import 'package:task_manager_app/features/tasks/data/repositories/task_repository_impl.dart';
@@ -13,7 +15,9 @@ import 'package:task_manager_app/features/tasks/domin/usecases/cache_task.dart';
 import 'package:task_manager_app/features/tasks/domin/usecases/get_chached_task.dart';
 import 'package:task_manager_app/features/tasks/domin/usecases/get_deleted_ids.dart';
 import 'package:task_manager_app/features/tasks/domin/usecases/get_tasks.dart';
+import 'package:task_manager_app/features/tasks/presentation/cubit/security_cubit.dart';
 import 'package:task_manager_app/features/tasks/presentation/cubit/task_cubit.dart';
+import 'package:task_manager_app/features/tasks/presentation/view/login_screen.dart';
 import 'package:task_manager_app/features/tasks/presentation/view/splash_screen.dart';
 import 'package:task_manager_app/features/tasks/presentation/widgets/connectivity_wrapper.dart';
 
@@ -23,6 +27,7 @@ Future<void> main() async {
   runApp(
     MultiBlocProvider(
       providers: [
+        BlocProvider(create: (_) => SecurityCubit(SecurityService())),
         BlocProvider(create: (_) => ConnectivityCubit(ConnectivityService())),
         BlocProvider(
           create: (_) {
@@ -37,7 +42,7 @@ Future<void> main() async {
               CacheTasks(repository),
               GetDeletedIds(repository),
               CacheDeletedIds(repository),
-            )..loadTasks();
+            );
           },
         ),
       ],
@@ -54,7 +59,15 @@ class TaskManagerApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Task Manager',
-      builder: (context, child) => ConnectivityWrapper(child: child!),
+      builder: (context, child) => SecurityGate(
+        onAllowed: () => context.read<TaskCubit>().loadTasks(),
+        onVpnDetected: () =>
+            GlobalKey<NavigatorState>().currentState?.pushAndRemoveUntil(
+              MaterialPageRoute(builder: (_) => const LoginScreen()),
+              (route) => false, // يمسح كل الشاشات فما في رجوع للخلف
+            ),
+        child: ConnectivityWrapper(child: child!),
+      ),
       home: SplashScreen(),
     );
   }
