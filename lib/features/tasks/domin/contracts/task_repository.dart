@@ -5,6 +5,8 @@ abstract class TaskRepository {
   Future<List<TaskModel>> getTasks();
   Future<TaskModel> addTask(String title);
   Future<void> cacheTasks(List<TaskModel> tasks);
+  Future<Set<int>> getDeletedIds();
+  Future<void> cacheDeletedIds(Set<int> ids);
 }
 
 // خطأ برسالة مفهومة للمستخدم

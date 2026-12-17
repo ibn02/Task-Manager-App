@@ -10,8 +10,8 @@ class TaskDto {
   }
 
   static Map<String, dynamic> toJson(TaskModel task) => {
-        'id': task.id,
-        'todo': task.title,
-        'completed': task.isCompleted,
-      };
+    'id': task.id,
+    'todo': task.title,
+    'completed': task.isCompleted,
+  };
 }

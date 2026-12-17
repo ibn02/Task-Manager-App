@@ -3,8 +3,10 @@ import 'package:task_manager_app/features/tasks/domin/contracts/task_repository.
 import 'package:task_manager_app/features/tasks/domin/entity/task_filter.dart';
 import 'package:task_manager_app/features/tasks/domin/entity/task_model.dart';
 import 'package:task_manager_app/features/tasks/domin/usecases/add_task.dart';
+import 'package:task_manager_app/features/tasks/domin/usecases/cache_deleted_ids.dart';
 import 'package:task_manager_app/features/tasks/domin/usecases/cache_task.dart';
 import 'package:task_manager_app/features/tasks/domin/usecases/get_chached_task.dart';
+import 'package:task_manager_app/features/tasks/domin/usecases/get_deleted_ids.dart';
 import 'package:task_manager_app/features/tasks/domin/usecases/get_tasks.dart';
 import 'package:task_manager_app/features/tasks/presentation/cubit/task_state.dart';
 
@@ -14,60 +16,85 @@ class TaskCubit extends Cubit<TaskState> {
     this._addTask,
     this._getCachedTasks,
     this._cacheTasks,
+    this._getDeletedIds,
+    this._cacheDeletedIds,
   ) : super(const TaskState());
 
   final GetTasks _getTasks;
   final AddTask _addTask;
   final GetCachedTasks _getCachedTasks;
   final CacheTasks _cacheTasks;
+  final GetDeletedIds _getDeletedIds;
+  final CacheDeletedIds _cacheDeletedIds;
+  Set<int> _deletedIds = {};
 
-  int _nextId = 1;
+  int _nextId = 1000; // أعلى من ids الـ API عشان ما يتعارضوا
+  bool _isLoading = false;
 
-  // جلب المهام: الكاش أولاً ثم التحديث من الـ API
+  // جلب المهام: الكاش أولاً ثم الجديد فقط من الـ API
   Future<void> loadTasks() async {
-    // 1) اعرض الكاش فوراً لو موجود
-    final cached = await _getCachedTasks();
-    if (cached.isNotEmpty) {
-      _syncNextId(cached);
-      emit(state.copyWith(status: TaskStatus.success, tasks: cached));
-    } else {
-      emit(state.copyWith(status: TaskStatus.loading));
-    }
+    if (_isLoading) return; // منع الاستدعاء المتزامن
+    _isLoading = true;
 
-    // 2) حدّث من الـ API
     try {
-      final fresh = await _getTasks();
-      final merged = _mergeWithLocal(fresh, cached);
-      // عشان المهام الجديدة ما تاخد id مكرر
-      _syncNextId(merged);
+      _deletedIds = await _getDeletedIds();
 
-      emit(state.copyWith(status: TaskStatus.success, tasks: merged));
-      await _cacheTasks(merged); // تحديث الكاش
-    } on TaskException catch (e) {
-      // لو في كاش معروض نخليه ولا نكسر الشاشة
-      if (cached.isEmpty) {
-        emit(state.copyWith(
-          status: TaskStatus.failure,
-          errorMessage: e.message,
-        ));
+      // 1) اعرض الكاش فوراً
+      final cached = await _getCachedTasks();
+      if (cached.isNotEmpty) {
+        _syncNextId(cached);
+        emit(state.copyWith(status: TaskStatus.success, tasks: cached));
+      } else {
+        emit(state.copyWith(status: TaskStatus.loading));
       }
+
+      // 2) جيب من الـ API وخد الجديد بس
+      try {
+        final fresh = await _getTasks();
+        final newTasks = _onlyNew(fresh, cached);
+
+        if (newTasks.isNotEmpty || cached.isEmpty) {
+          final updated = [...cached, ...newTasks];
+          _syncNextId(updated);
+          emit(state.copyWith(status: TaskStatus.success, tasks: updated));
+          await _cacheTasks(updated); // نحفظ بس لو في جديد
+        }
+      } on TaskException catch (e) {
+        if (cached.isEmpty) {
+          emit(
+            state.copyWith(status: TaskStatus.failure, errorMessage: e.message),
+          );
+        }
+      }
+    } finally {
+      _isLoading = false;
     }
   }
 
-  // ترجع null عند النجاح، أو رسالة الخطأ
+  // يرجّع بس المهام اللي ما موجودة في الكاش (حسب الـ id)
+  List<TaskModel> _onlyNew(List<TaskModel> fresh, List<TaskModel> cached) {
+    final cachedIds = cached.map((t) => t.id).toSet();
+    return fresh
+        .where((t) => !cachedIds.contains(t.id) && !_deletedIds.contains(t.id))
+        .toList();
+  }
+
+  // الإضافة محلية فورية، والإرسال للـ API محاولة في الخلفية
   Future<String?> addTask(String title) async {
-    try {
-      final created = await _addTask(title.trim());
-      // الـ API تجريبي وممكن يكرر الـ id، فبنستخدم id محلي
-      final task = TaskModel(id: _nextId++, title: created.title);
-      _update([task, ...state.tasks]); // emit + حفظ في الكاش
-      return null;
-    } on TaskException catch (e) {
-      return e.message;
-    }
+    final cleanTitle = title.trim();
+
+    final task = TaskModel(id: _nextId++, title: cleanTitle);
+    _update([task, ...state.tasks]); // emit + حفظ في الكاش
+
+    // إرسال للـ API بدون انتظار، والفشل (لا إنترنت) ما يهم
+    _addTask(cleanTitle).catchError((_) => task);
+
+    return null;
   }
 
   void deleteTask(int id) {
+    _deletedIds.add(id);
+    _cacheDeletedIds(_deletedIds); // نتذكر إنها اتحذفت
     _update(state.tasks.where((task) => task.id != id).toList());
   }
 
@@ -99,18 +126,6 @@ class TaskCubit extends Cubit<TaskState> {
     for (final task in tasks) {
       if (task.id >= _nextId) _nextId = task.id + 1;
     }
-  }
-
-  // الكاش يغلب على الـ API لنفس الـ id (عشان تعديلات المستخدم ما تضيع)
-  List<TaskModel> _mergeWithLocal(
-    List<TaskModel> fresh,
-    List<TaskModel> cached,
-  ) {
-    final cachedById = {for (final t in cached) t.id: t};
-    final freshIds = fresh.map((t) => t.id).toSet();
-    final localOnly = cached.where((t) => !freshIds.contains(t.id));
-    final freshUpdated = fresh.map((t) => cachedById[t.id] ?? t);
-    return [...localOnly, ...freshUpdated];
   }
 
   void changeFilter(TaskFilter filter) => emit(state.copyWith(filter: filter));

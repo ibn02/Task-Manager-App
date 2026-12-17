@@ -24,8 +24,10 @@ class TaskRepositoryImpl implements TaskRepository {
 
   /// يحفظ القايمة في الكاش
   @override
-  Future<void> cacheTasks(List<TaskModel> tasks) => _local.saveTasks(tasks);
+  Future<Set<int>> getDeletedIds() async => _local.getDeletedIds();
 
+  @override
+  Future<void> cacheDeletedIds(Set<int> ids) => _local.saveDeletedIds(ids);
   // معالجة الأخطاء في مكان واحد
   Future<T> _handle<T>(Future<T> Function() request) async {
     try {
@@ -40,4 +42,7 @@ class TaskRepositoryImpl implements TaskRepository {
       throw const TaskException('Something went wrong.');
     }
   }
+
+  @override
+  Future<void> cacheTasks(List<TaskModel> tasks) => _local.saveTasks(tasks);
 }
