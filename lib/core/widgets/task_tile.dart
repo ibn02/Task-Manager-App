@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:task_manager_app/core/network/app_network_image.dart';
 import 'package:task_manager_app/core/theme/app_colors.dart';
-
 import 'package:task_manager_app/features/tasks/domin/entity/task_model.dart';
 
 // كرت مهمة واحدة
@@ -18,6 +18,8 @@ class TaskTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasImage = task.imageUrl != null;
+
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeInOut,
@@ -35,6 +37,7 @@ class TaskTile extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
             child: Row(
               children: [
+                // دائرة الإكمال
                 AnimatedSwitcher(
                   duration: const Duration(milliseconds: 300),
                   transitionBuilder: (child, animation) {
@@ -45,7 +48,7 @@ class TaskTile extends StatelessWidget {
                           key: const ValueKey('completed'),
                           width: 26,
                           height: 26,
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             color: AppColors.purpleColor,
                             shape: BoxShape.circle,
                           ),
@@ -68,7 +71,21 @@ class TaskTile extends StatelessWidget {
                           ),
                         ),
                 ),
-                const SizedBox(width: 4),
+
+                // صورة المهمة (تظهر فقط لو في رابط)
+                if (hasImage) ...[
+                  const SizedBox(width: 8),
+                  AppNetworkImage(
+                    url: task.imageUrl!,
+                    width: 44,
+                    height: 44,
+                    borderRadius: 12,
+                  ),
+                  const SizedBox(width: 10),
+                ] else
+                  const SizedBox(width: 4),
+
+                // عنوان المهمة
                 Expanded(
                   child: AnimatedDefaultTextStyle(
                     duration: const Duration(milliseconds: 300),
@@ -83,9 +100,15 @@ class TaskTile extends StatelessWidget {
                           ? TextDecoration.lineThrough
                           : TextDecoration.none,
                     ),
-                    child: Text(task.title),
+                    child: Text(
+                      task.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
+
+                // زر الحذف
                 IconButton(
                   onPressed: onDelete,
                   icon: const Icon(
